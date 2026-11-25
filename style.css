@@ -7,6 +7,7 @@
 body {
     font-family: 'Lora', Georgia, serif;
     background-color: #1a1a1a;
+    overflow: hidden; /* Menghilangkan scrollbar sepenuhnya */
 }
 
 /* Navigasi Atas */
@@ -64,33 +65,39 @@ body {
     color: #fdfbf7;
 }
 
-/* Container Gambar Utama */
+/* Container Gambar Utama Pas 1 Layar */
 .hero-container {
     width: 100%;
+    height: calc(100vh - 45px); /* Tinggi pas sisa layar di bawah navbar */
     display: flex;
     justify-content: center;
     background-color: #000;
+    overflow: hidden;
 }
 
 .image-wrapper {
     position: relative;
     width: 100%;
     max-width: 1429px;
+    height: 100%;
 }
 
 .main-bg-img {
     width: 100%;
-    height: auto;
+    height: 100%;
+    object-fit: cover; /* Memenuhi area tanpa gepeng */
+    object-position: top center; /* Mengunci bagian atas agar yang terpotong hanya bagian bawah */
     display: block;
 }
 
 /* Posisi Tombol Pilih Kelas */
 .btn-img-link {
     position: absolute;
-    bottom: 12%; /* Sesuaikan naik/turun posisi tombol */
+    bottom: 6%; /* Diturunkan lagi ke 6% agar lebih pas di bawah */
     left: 50%;
     transform: translateX(-50%);
     transition: transform 0.2s ease;
+    z-index: 5;
 }
 
 .btn-img-link:hover {
@@ -98,7 +105,7 @@ body {
 }
 
 .btn-pilih-kelas-img {
-    width: 160px; /* Sesuaikan ukuran besar/kecil tombol */
+    width: 170px;
     height: auto;
     display: block;
 }
