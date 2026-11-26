@@ -7,7 +7,7 @@
 body {
     font-family: 'Lora', Georgia, serif;
     background-color: #1a1a1a;
-    overflow: hidden; /* Menghilangkan scrollbar sepenuhnya */
+    overflow: hidden; /* Mengunci agar tidak bisa di-scroll */
 }
 
 /* Navigasi Atas */
@@ -21,7 +21,7 @@ body {
     align-items: center;
     padding: 0 35px;
     color: #fdfbf7;
-    z-index: 10;
+    z-index: 20;
 }
 
 .nav-links {
@@ -65,12 +65,13 @@ body {
     color: #fdfbf7;
 }
 
-/* Container Gambar Utama Pas 1 Layar */
+/* Container Utama */
 .hero-container {
     width: 100%;
-    height: calc(100vh - 45px); /* Tinggi pas sisa layar di bawah navbar */
+    height: calc(100vh - 45px);
     display: flex;
     justify-content: center;
+    align-items: center;
     background-color: #000;
     overflow: hidden;
 }
@@ -85,15 +86,15 @@ body {
 .main-bg-img {
     width: 100%;
     height: 100%;
-    object-fit: cover; /* Memenuhi area tanpa gepeng */
-    object-position: top center; /* Mengunci bagian atas agar yang terpotong hanya bagian bawah */
+    object-fit: cover;
+    object-position: top center;
     display: block;
 }
 
-/* Posisi Tombol Pilih Kelas */
+/* Tombol Pilih Kelas di index.html */
 .btn-img-link {
     position: absolute;
-    bottom: 6%; /* Diturunkan lagi ke 6% agar lebih pas di bawah */
+    bottom: 6%;
     left: 50%;
     transform: translateX(-50%);
     transition: transform 0.2s ease;
@@ -108,4 +109,84 @@ body {
     width: 170px;
     height: auto;
     display: block;
+}
+
+/* ==========================================
+   PENGATURAN KHUSUS HALAMAN XI-1 
+   ========================================== */
+.xi1-canvas {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* Background warna krem lembut sesuai desain */
+    background: radial-gradient(circle at center, #fbf7f0 0%, #efe6d5 100%);
+    overflow: hidden;
+}
+
+/* Foto Siswa: Besar dan menempel penuh sampai pojok bawah */
+.xi1-student-img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 1450px;
+    height: auto;
+    z-index: 4; 
+    display: block;
+}
+
+/* 1. Bintang Biru (Diperbesar jadi 280px, dinaikkan ke top: -4%, dan digeser ke kiri left: 4%) */
+.deco-star {
+    position: absolute;
+    width: 280px;
+    top: -15%;
+    left: -1%;
+    z-index: 3;
+}
+
+/* 2. Tulisan KELAS XI-1 (Sudah pas) */
+.deco-title {
+    position: absolute;
+    width: 700px;
+    top: -4%;
+    left: 48%;
+    transform: translateX(-50%);
+    z-index: 3;
+}
+
+/* 3. Lampu Disko / Blue Ball (Kanan Atas) */
+.deco-ball {
+    position: absolute;
+    width: 175px;
+    top: 7%;
+    right: 6%;
+    z-index: 5;
+}
+
+/* 4. Segitiga Kanan Atas (Pas di pojok) */
+.deco-tri-right {
+    position: absolute;
+    width: 290px;
+    top: -5px;
+    right: -5px;
+    z-index: 2;
+}
+
+/* 5. Bunga Biru (Besar di pojok kiri bawah) */
+.deco-flower {
+    position: absolute;
+    width: 240px;
+    bottom: 2%;
+    left: 1%;
+    z-index: 6;
+}
+
+/* 6. Segitiga Kiri Bawah */
+.deco-tri-left {
+    position: absolute;
+    width: 280px;
+    bottom: 0;
+    left: 0;
+    z-index: 5;
 }
