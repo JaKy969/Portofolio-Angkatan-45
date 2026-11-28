@@ -11,10 +11,10 @@
 </head>
 <body>
 
-    <!-- Navigasi Atas -->
+    <!-- Navigasi Atas Tetap -->
     <header class="nav-bar">
         <div class="nav-links">
-            <a href="index.html" class="active">HOME</a>
+            <a href="#home" id="nav-home" class="active" onclick="kembaliKeHome(event)">HOME</a>
             <a href="#about">ABOUT</a>
             <a href="#project">PROJECT</a>
         </div>
@@ -32,16 +32,70 @@
     </header>
 
     <!-- Bagian Konten Utama -->
-    <main class="hero-container">
-        <div class="image-wrapper">
-            <img src="assets/bg-home.jpeg" alt="Portofolio SMA Immanuel Batu" class="main-bg-img">
-            
-            <!-- Tombol Pilih Kelas mengarah ke halaman XI-1 -->
-            <a href="xi-1.html" class="btn-img-link">
-                <img src="assets/btn-pilih-kelas.png" alt="Pilih Kelas" class="btn-pilih-kelas-img">
-            </a>
+    <main class="main-content">
+        
+        <!-- TAMPILAN 1: HALAMAN HOME -->
+        <div id="home-view" class="hero-container">
+            <div class="image-wrapper">
+                <img src="assets/bg-home.jpeg" alt="Portofolio SMA Immanuel Batu" class="main-bg-img">
+                
+                <div class="pilih-kelas-wrapper">
+                    <button type="button" class="btn-img-link" onclick="toggleDropdown()">
+                        <img src="assets/btn-pilih-kelas.png" alt="Pilih Kelas" class="btn-pilih-kelas-img">
+                        <span class="btn-text-overlay">PILIH KELAS</span>
+                    </button>
+
+                    <div id="kelas-dropdown" class="kelas-dropdown">
+                        <button onclick="bukaKelas(1)">XI-1</button>
+                        <button onclick="bukaKelas(2)">XI-2</button>
+                        <button onclick="bukaKelas(3)">XI-3</button>
+                        <button onclick="bukaKelas(4)">XI-4</button>
+                    </div>
+                </div>
+            </div>
         </div>
+
+        <!-- TAMPILAN 2: HALAMAN KELAS -->
+        <div id="kelas-view" class="hidden">
+            <!-- Bagian Atas: Foto Kelas Bersama -->
+            <div class="hero-container xi1-canvas">
+                <img id="img-student" src="" alt="Foto Siswa" class="xi1-student-img">
+                <img id="img-star" src="" alt="Blue Star" class="deco-star">
+                <img id="img-title" src="" alt="Judul Kelas" class="deco-title">
+                <img id="img-ball" src="" alt="Blue Ball" class="deco-ball">
+                <img id="img-tri-right" src="" alt="Triangle Right Top" class="deco-tri-top-right">
+                <img id="img-flower" src="" alt="Blue Flower" class="deco-flower">
+                <img id="img-tri-left" src="" alt="Triangle Left Bottom" class="deco-tri-left">
+            </div>
+
+            <!-- Bagian Bawah: Detail Siswa & Skeleton Loader -->
+            <div id="student-detail-section" class="student-detail-container">
+                <!-- Skeleton Loader Element -->
+                <div id="skeleton-loader" class="skeleton-wrapper">
+                    <div class="skeleton-box skeleton-title"></div>
+                    <div class="skeleton-grid">
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                        </div>
+                        <div class="skeleton-card">
+                            <div class="skeleton-img"></div>
+                            <div class="skeleton-line short"></div>
+                            <div class="skeleton-line"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Konten Asli Siswa Nanti Dimuat Disini -->
+                <div id="actual-content" class="hidden">
+                    <!-- Area kosong untuk konten siswa selanjutnya -->
+                </div>
+            </div>
+        </div>
+
     </main>
 
+    <script src="script.js"></script>
 </body>
 </html>
