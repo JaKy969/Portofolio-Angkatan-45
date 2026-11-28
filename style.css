@@ -15,16 +15,16 @@ body {
    KUSTOMISASI SCROLLBAR BERWARNA TEMA
    ========================================== */
 ::-webkit-scrollbar {
-    width: 10px;
+    width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-    background: #efe6d5; /* Warna krem senada tema */
+    background: #efe6d5;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: #6d0000; /* Warna merah marun klasik */
-    border-radius: 5px;
+    background: #6d0000;
+    border-radius: 4px;
     border: 2px solid #efe6d5;
 }
 
@@ -47,15 +47,15 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0 35px;
+    padding: 0 20px;
     color: #fdfbf7;
     z-index: 50;
 }
 
 .nav-links {
     display: flex;
-    gap: 22px;
-    font-size: 13px;
+    gap: 15px;
+    font-size: 12px;
     letter-spacing: 0.5px;
 }
 
@@ -76,14 +76,15 @@ body {
     background-color: #fdfbf7;
     color: #6d0000;
     font-weight: 700;
-    font-size: 14px;
-    letter-spacing: 0.8px;
+    font-size: 12px;
+    letter-spacing: 0.5px;
     height: 100%;
-    padding: 0 55px;
+    padding: 0 25px;
     display: flex;
     align-items: center;
     justify-content: center;
-    clip-path: polygon(18px 0%, calc(100% - 18px) 0%, 100% 100%, 0% 100%);
+    clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 100%, 0% 100%);
+    white-space: nowrap;
 }
 
 .nav-search {
@@ -153,7 +154,7 @@ body {
 }
 
 .btn-pilih-kelas-img {
-    width: 190px;
+    width: 170px;
     height: auto;
     display: block;
 }
@@ -162,7 +163,7 @@ body {
     position: absolute;
     font-family: 'Lora', Georgia, serif;
     font-weight: 700;
-    font-size: 15px;
+    font-size: 14px;
     letter-spacing: 1px;
     color: #fdfbf7;
     text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.7);
@@ -178,7 +179,7 @@ body {
     border-radius: 8px;
     overflow: hidden;
     box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    min-width: 170px;
+    min-width: 160px;
     z-index: 30;
 }
 
@@ -191,10 +192,10 @@ body {
     background: none;
     border: none;
     border-bottom: 1px solid #e2d8c8;
-    padding: 10px 20px;
+    padding: 10px 15px;
     font-family: 'Lora', Georgia, serif;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
     color: #6d0000;
     cursor: pointer;
     transition: background-color 0.2s, color 0.2s;
@@ -356,4 +357,65 @@ body {
 
 .skeleton-line.short {
     width: 60%;
+}
+
+/* ==========================================
+   MEDIA QUERY UNTUK HP / LAYAR KECIL (MOBILE)
+   ========================================== */
+@media screen and (max-width: 768px) {
+    .nav-bar {
+        padding: 0 10px;
+    }
+    
+    .nav-links {
+        gap: 10px;
+        font-size: 10px;
+    }
+
+    .nav-ribbon {
+        font-size: 10px;
+        padding: 0 15px;
+        clip-path: polygon(8px 0%, calc(100% - 8px) 0%, 100% 100%, 0% 100%);
+    }
+
+    .nav-search svg {
+        width: 15px;
+        height: 15px;
+    }
+
+    /* Penyesuaian Dekorasi Halaman Kelas di HP */
+    .deco-title {
+        width: 85%;
+        top: 2%;
+    }
+
+    .deco-star {
+        width: 120px;
+        top: 2%;
+        left: 2%;
+    }
+
+    .deco-ball {
+        width: 90px;
+        top: 3%;
+        right: 2%;
+    }
+
+    .deco-flower {
+        width: 130px;
+        bottom: 1%;
+        left: 1%;
+    }
+
+    .deco-tri-top-right, .deco-tri-left {
+        width: 150px;
+    }
+
+    .xi1-student-img {
+        width: 100%;
+    }
+
+    .student-detail-container {
+        padding: 30px 20px;
+    }
 }
