@@ -1,10 +1,97 @@
-// Menampilkan atau menyembunyikan menu dropdown pilihan kelas
+const daftarSiswaDummy = [
+    { nomor: 1, nama: "SISWA 1 (LINK)", desc: "description" },
+    { nomor: 2, nama: "SISWA 2 (LINK)", desc: "description" },
+    { nomor: 3, nama: "SISWA 3 (LINK)", desc: "description" },
+    { nomor: 4, nama: "SISWA 4 (LINK)", desc: "description" }
+];
+
+let indeksPasanganSaatIni = 0;
+let sedangAnimasi = false;
+
+function buatSiluetSVG() {
+    return `
+    <div class="silhouette-wrapper">
+        <svg class="silhouette-svg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="115" r="65" fill="#9ea7b3" stroke="#f3d9b1" stroke-width="6"/>
+            <path d="M 35 340 C 35 245, 85 205, 150 205 C 215 205, 265 245, 265 340 Z" fill="#9ea7b3" stroke="#f3d9b1" stroke-width="6"/>
+        </svg>
+    </div>`;
+}
+
+function renderPasanganSiswa() {
+    const container = document.getElementById('student-pair-container');
+    const total = daftarSiswaDummy.length;
+
+    const idxKiri = indeksPasanganSaatIni % total;
+    const idxKanan = (indeksPasanganSaatIni + 1) % total;
+
+    const siswaKiri = daftarSiswaDummy[idxKiri];
+    const siswaKanan = daftarSiswaDummy[idxKanan];
+
+    container.innerHTML = `
+        <div class="student-slot">
+            <div class="student-info">
+                <a href="#profil-${siswaKiri.nomor}" class="student-name">${siswaKiri.nama}</a>
+                <p class="student-desc">${siswaKiri.desc}</p>
+            </div>
+            ${buatSiluetSVG()}
+        </div>
+
+        <div class="student-slot">
+            <div class="student-info right-align">
+                <a href="#profil-${siswaKanan.nomor}" class="student-name">${siswaKanan.nama}</a>
+                <p class="student-desc">${siswaKanan.desc}</p>
+            </div>
+            ${buatSiluetSVG()}
+        </div>
+    `;
+}
+
+function geserSiswa(arah) {
+    if (sedangAnimasi) return;
+    sedangAnimasi = true;
+
+    const container = document.getElementById('student-pair-container');
+    container.classList.add('fade-slide');
+
+    setTimeout(() => {
+        const total = daftarSiswaDummy.length;
+        indeksPasanganSaatIni = (indeksPasanganSaatIni + (arah * 2) + total) % total;
+        renderPasanganSiswa();
+        container.classList.remove('fade-slide');
+        sedangAnimasi = false;
+    }, 220);
+}
+
+const detailSection = document.getElementById('student-detail-section');
+let touchStartX = 0;
+
+if (detailSection) {
+    detailSection.addEventListener('touchstart', (e) => {
+        touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    detailSection.addEventListener('touchend', (e) => {
+        const touchEndX = e.changedTouches[0].screenX;
+        const selisih = touchStartX - touchEndX;
+        if (Math.abs(selisih) > 40) {
+            geserSiswa(selisih > 0 ? 1 : -1);
+        }
+    }, { passive: true });
+
+    detailSection.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaX) > 25) {
+            e.preventDefault();
+            geserSiswa(e.deltaX > 0 ? 1 : -1);
+        }
+    }, { passive: false });
+}
+
 function toggleDropdown() {
     const dropdown = document.getElementById('kelas-dropdown');
     dropdown.classList.toggle('show');
 }
 
-// Menutup dropdown otomatis jika klik di luar area tombol
 window.addEventListener('click', function(e) {
     if (!e.target.closest('.pilih-kelas-wrapper')) {
         const dropdown = document.getElementById('kelas-dropdown');
@@ -14,19 +101,16 @@ window.addEventListener('click', function(e) {
     }
 });
 
-// Berpindah ke tampilan kelas yang dipilih (XI-1 sampai XI-4)
 function bukaKelas(nomor) {
     document.getElementById('kelas-dropdown').classList.remove('show');
     document.getElementById('home-view').classList.add('hidden');
     document.getElementById('nav-home').classList.remove('active');
 
-    // Tampilkan skeleton loader dan sembunyikan konten asli sementara
     const skeleton = document.getElementById('skeleton-loader');
     const actualContent = document.getElementById('actual-content');
     skeleton.classList.remove('hidden');
     actualContent.classList.add('hidden');
 
-    // Izinkan halaman di-scroll ke bawah saat berada di halaman kelas
     document.body.style.overflowY = 'auto';
     window.scrollTo({ top: 0 });
 
@@ -35,11 +119,9 @@ function bukaKelas(nomor) {
     document.getElementById('img-star').src = `${folder}/BlueStar-${nomor}.png`;
     document.getElementById('img-title').src = `${folder}/KelasXI-${nomor}.png`;
     document.getElementById('img-ball').src = `${folder}/BlueBall-${nomor}.png`;
-    
     document.getElementById('img-tri-right').src = `${folder}/TriangleLeftBottom-${nomor}.png`;
     document.getElementById('img-tri-left').src = `${folder}/TriangleLeftBottom-${nomor}.png`;
 
-    // Tampilkan BlueFlower hanya untuk XI-1, sembunyikan untuk XI-2 sampai XI-4
     const imgFlower = document.getElementById('img-flower');
     if (nomor === 1) {
         imgFlower.src = `${folder}/BlueFlower-1.png`;
@@ -49,20 +131,60 @@ function bukaKelas(nomor) {
         imgFlower.classList.add('hidden');
     }
 
+    const studentFolder = `assets/XI-${nomor}Students`;
+    document.getElementById('std-deco-bang').src = `${studentFolder}/Blue!-${nomor}.png`;
+    document.getElementById('std-deco-camera').src = `${studentFolder}/BlueCamera-${nomor}.png`;
+    
+    // Pengaturan BlueBG (Kertas sobek biru) di kiri bawah
+    const imgBg = document.getElementById('std-deco-bg');
+    imgBg.src = `${studentFolder}/BlueBG-${nomor}.png`;
+    imgBg.classList.remove('hidden');
+
+    // Pengaturan Kucing (BrownCat) khusus untuk XI-4 di kiri bawah
+    const imgCat = document.getElementById('std-deco-cat');
+    const imgCenter = document.getElementById('std-deco-center');
+
+    if (nomor === 4) {
+        imgCat.src = `${studentFolder}/BrownCat-4.png`;
+        imgCat.className = 'std-deco-cat';
+        imgCat.classList.remove('hidden');
+
+        // Kosongkan dan sembunyikan dekorasi tengah khusus XI-4
+        imgCenter.src = '';
+        imgCenter.className = 'hidden';
+    } else {
+        imgCat.src = '';
+        imgCat.classList.add('hidden');
+
+        if (nomor === 1) {
+            imgCenter.src = `${studentFolder}/BlueCloud-1.png`;
+            imgCenter.className = 'std-deco-cloud';
+            imgCenter.classList.remove('hidden');
+        } else if (nomor === 2) {
+            imgCenter.src = `${studentFolder}/RedStrawberry-2.png`;
+            imgCenter.className = 'std-deco-strawberry';
+            imgCenter.classList.remove('hidden');
+        } else if (nomor === 3) {
+            imgCenter.src = `${studentFolder}/GreenBush-3.png`;
+            imgCenter.className = 'std-deco-bush';
+            imgCenter.classList.remove('hidden');
+        }
+    }
+
+    indeksPasanganSaatIni = 0;
+    renderPasanganSiswa();
+
     document.getElementById('kelas-view').classList.remove('hidden');
 
-    // Simulasi loading skeleton selama 800 milidetik sebelum konten muncul
     setTimeout(() => {
         skeleton.classList.add('hidden');
         actualContent.classList.remove('hidden');
-    }, 800);
+    }, 700);
 }
 
-// Kembali ke tampilan awal (Home) saat klik menu HOME di navbar
 function kembaliKeHome(event) {
     event.preventDefault();
     
-    // Kunci kembali scroll di halaman Home
     document.body.style.overflowY = 'hidden';
     window.scrollTo({ top: 0 });
 

@@ -87,9 +87,29 @@
                     </div>
                 </div>
 
-                <!-- Konten Asli Siswa Nanti Dimuat Disini -->
-                <div id="actual-content" class="hidden">
-                    <!-- Area kosong untuk konten siswa selanjutnya -->
+                <!-- Konten Profil Siswa Sesuai Desain -->
+                <div id="actual-content" class="student-showcase hidden">
+                    <!-- Elemen Dekorasi Latar -->
+                    <img id="std-deco-bang" src="" alt="Garis Seru" class="std-deco-bang">
+                    
+                    <!-- Elemen Tengah (Awan / Stroberi / Bush) -->
+                    <img id="std-deco-center" src="" alt="Dekorasi Tengah" class="hidden">
+
+                    <!-- Kamera & Kertas Sobek Biru (BlueBG) di Kiri Bawah -->
+                    <img id="std-deco-camera" src="" alt="Kamera Biru" class="std-deco-camera">
+                    <img id="std-deco-bg" src="" alt="Kertas Sobek Biru" class="std-deco-bg">
+                    
+                    <!-- Kucing khusus untuk XI-4 di Kiri Bawah -->
+                    <img id="std-deco-cat" src="" alt="Kucing Cokelat" class="hidden">
+
+                    <!-- Area 2 Siswa (Kiri & Kanan) -->
+                    <div id="student-pair-container" class="student-pair-container">
+                        <!-- Diisi otomatis oleh JavaScript -->
+                    </div>
+
+                    <!-- Tombol Segitiga Kiri Bawah & Kanan Bawah -->
+                    <button type="button" class="nav-triangle-btn prev-btn" onclick="geserSiswa(-1)" aria-label="Sebelumnya"></button>
+                    <button type="button" class="nav-triangle-btn next-btn" onclick="geserSiswa(1)" aria-label="Selanjutnya"></button>
                 </div>
             </div>
         </div>
