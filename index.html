@@ -15,8 +15,8 @@
     <header class="nav-bar">
         <div class="nav-links">
             <a href="#home" id="nav-home" class="active" onclick="kembaliKeHome(event)">HOME</a>
-            <a href="#about">ABOUT</a>
-            <a href="#project">PROJECT</a>
+            <a href="#about" id="nav-about" onclick="bukaAboutUs(event)">ABOUT</a>
+            <a href="#project" id="nav-project">PROJECT</a>
         </div>
         
         <div class="nav-ribbon">
@@ -51,6 +51,18 @@
                         <button onclick="bukaKelas(3)">XI-3</button>
                         <button onclick="bukaKelas(4)">XI-4</button>
                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAMPILAN ABOUT US -->
+        <div id="about-view" class="hero-container hidden">
+            <div class="image-wrapper about-wrapper">
+                <img src="assets/bg-home.jpeg" alt="Background About Us" class="main-bg-img about-bg-img">
+                <div class="about-dark-fade"></div>
+                <div id="about-overlay-content" class="about-overlay-content">
+                    <img src="assets/AboutUs/Title_AU.png" alt="About Us" class="about-title-img">
+                    <img src="assets/AboutUs/Desc.png" alt="Deskripsi About Us" class="about-desc-img">
                 </div>
             </div>
         </div>

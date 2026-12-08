@@ -101,10 +101,44 @@ window.addEventListener('click', function(e) {
     }
 });
 
+function bukaAboutUs(event) {
+    if (event) event.preventDefault();
+
+    const dropdown = document.getElementById('kelas-dropdown');
+    if (dropdown) dropdown.classList.remove('show');
+
+    document.body.style.overflowY = 'hidden';
+    window.scrollTo({ top: 0 });
+
+    document.getElementById('home-view').classList.add('hidden');
+    document.getElementById('kelas-view').classList.add('hidden');
+
+    const aboutView = document.getElementById('about-view');
+    aboutView.classList.remove('hidden');
+
+    // Restart animasi setiap kali tombol ABOUT diklik
+    const overlay = document.getElementById('about-overlay-content');
+    if (overlay) {
+        overlay.style.animation = 'none';
+        void overlay.offsetWidth;
+        overlay.style.animation = '';
+    }
+
+    const navHome = document.getElementById('nav-home');
+    navHome.textContent = 'BACK';
+    navHome.classList.remove('active');
+    document.getElementById('nav-about').classList.add('active');
+}
+
 function bukaKelas(nomor) {
     document.getElementById('kelas-dropdown').classList.remove('show');
     document.getElementById('home-view').classList.add('hidden');
-    document.getElementById('nav-home').classList.remove('active');
+    document.getElementById('about-view').classList.add('hidden');
+
+    const navHome = document.getElementById('nav-home');
+    navHome.textContent = 'HOME';
+    navHome.classList.remove('active');
+    document.getElementById('nav-about').classList.remove('active');
 
     const skeleton = document.getElementById('skeleton-loader');
     const actualContent = document.getElementById('actual-content');
@@ -183,12 +217,17 @@ function bukaKelas(nomor) {
 }
 
 function kembaliKeHome(event) {
-    event.preventDefault();
+    if (event) event.preventDefault();
     
     document.body.style.overflowY = 'hidden';
     window.scrollTo({ top: 0 });
 
     document.getElementById('kelas-view').classList.add('hidden');
+    document.getElementById('about-view').classList.add('hidden');
     document.getElementById('home-view').classList.remove('hidden');
-    document.getElementById('nav-home').classList.add('active');
+
+    const navHome = document.getElementById('nav-home');
+    navHome.textContent = 'HOME';
+    navHome.classList.add('active');
+    document.getElementById('nav-about').classList.remove('active');
 }
