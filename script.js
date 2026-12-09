@@ -101,22 +101,35 @@ window.addEventListener('click', function(e) {
     }
 });
 
+function setNavbarFixedMode(isFixed) {
+    const navbar = document.getElementById('main-navbar');
+    const mainContent = document.getElementById('main-content');
+    if (isFixed) {
+        navbar.classList.remove('scrollable-nav');
+        mainContent.classList.remove('no-top-margin');
+    } else {
+        navbar.classList.add('scrollable-nav');
+        mainContent.classList.add('no-top-margin');
+    }
+}
+
 function bukaAboutUs(event) {
     if (event) event.preventDefault();
 
     const dropdown = document.getElementById('kelas-dropdown');
     if (dropdown) dropdown.classList.remove('show');
 
+    setNavbarFixedMode(true);
     document.body.style.overflowY = 'hidden';
     window.scrollTo({ top: 0 });
 
     document.getElementById('home-view').classList.add('hidden');
     document.getElementById('kelas-view').classList.add('hidden');
+    document.getElementById('project-view').classList.add('hidden');
 
     const aboutView = document.getElementById('about-view');
     aboutView.classList.remove('hidden');
 
-    // Restart animasi setiap kali tombol ABOUT diklik
     const overlay = document.getElementById('about-overlay-content');
     if (overlay) {
         overlay.style.animation = 'none';
@@ -128,17 +141,44 @@ function bukaAboutUs(event) {
     navHome.textContent = 'BACK';
     navHome.classList.remove('active');
     document.getElementById('nav-about').classList.add('active');
+    document.getElementById('nav-project').classList.remove('active');
+}
+
+function bukaProject(event) {
+    if (event) event.preventDefault();
+
+    const dropdown = document.getElementById('kelas-dropdown');
+    if (dropdown) dropdown.classList.remove('show');
+
+    // Navbar ikut tergeser ke atas saat scroll ke bawah agar slide berikutnya fullscreen
+    setNavbarFixedMode(false);
+    document.body.style.overflowY = 'auto';
+    window.scrollTo({ top: 0 });
+
+    document.getElementById('home-view').classList.add('hidden');
+    document.getElementById('kelas-view').classList.add('hidden');
+    document.getElementById('about-view').classList.add('hidden');
+    document.getElementById('project-view').classList.remove('hidden');
+
+    const navHome = document.getElementById('nav-home');
+    navHome.textContent = 'BACK';
+    navHome.classList.remove('active');
+    document.getElementById('nav-about').classList.remove('active');
+    document.getElementById('nav-project').classList.add('active');
 }
 
 function bukaKelas(nomor) {
     document.getElementById('kelas-dropdown').classList.remove('show');
     document.getElementById('home-view').classList.add('hidden');
     document.getElementById('about-view').classList.add('hidden');
+    document.getElementById('project-view').classList.add('hidden');
 
+    setNavbarFixedMode(true);
     const navHome = document.getElementById('nav-home');
     navHome.textContent = 'HOME';
     navHome.classList.remove('active');
     document.getElementById('nav-about').classList.remove('active');
+    document.getElementById('nav-project').classList.remove('active');
 
     const skeleton = document.getElementById('skeleton-loader');
     const actualContent = document.getElementById('actual-content');
@@ -169,12 +209,10 @@ function bukaKelas(nomor) {
     document.getElementById('std-deco-bang').src = `${studentFolder}/Blue!-${nomor}.png`;
     document.getElementById('std-deco-camera').src = `${studentFolder}/BlueCamera-${nomor}.png`;
     
-    // Pengaturan BlueBG (Kertas sobek biru) di kiri bawah
     const imgBg = document.getElementById('std-deco-bg');
     imgBg.src = `${studentFolder}/BlueBG-${nomor}.png`;
     imgBg.classList.remove('hidden');
 
-    // Pengaturan Kucing (BrownCat) khusus untuk XI-4 di kiri bawah
     const imgCat = document.getElementById('std-deco-cat');
     const imgCenter = document.getElementById('std-deco-center');
 
@@ -183,7 +221,6 @@ function bukaKelas(nomor) {
         imgCat.className = 'std-deco-cat';
         imgCat.classList.remove('hidden');
 
-        // Kosongkan dan sembunyikan dekorasi tengah khusus XI-4
         imgCenter.src = '';
         imgCenter.className = 'hidden';
     } else {
@@ -219,15 +256,18 @@ function bukaKelas(nomor) {
 function kembaliKeHome(event) {
     if (event) event.preventDefault();
     
+    setNavbarFixedMode(true);
     document.body.style.overflowY = 'hidden';
     window.scrollTo({ top: 0 });
 
     document.getElementById('kelas-view').classList.add('hidden');
     document.getElementById('about-view').classList.add('hidden');
+    document.getElementById('project-view').classList.add('hidden');
     document.getElementById('home-view').classList.remove('hidden');
 
     const navHome = document.getElementById('nav-home');
     navHome.textContent = 'HOME';
     navHome.classList.add('active');
     document.getElementById('nav-about').classList.remove('active');
+    document.getElementById('nav-project').classList.remove('active');
 }

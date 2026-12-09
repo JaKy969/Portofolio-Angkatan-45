@@ -52,6 +52,11 @@ body {
     z-index: 50;
 }
 
+/* Mode Navbar Ikut Ter-scroll (Khusus Halaman Project) */
+.nav-bar.scrollable-nav {
+    position: relative;
+}
+
 .nav-links {
     display: flex;
     gap: 15px;
@@ -100,6 +105,10 @@ body {
     width: 100%;
 }
 
+.main-content.no-top-margin {
+    margin-top: 0;
+}
+
 .hero-container {
     width: 100%;
     height: calc(100vh - 45px);
@@ -123,6 +132,31 @@ body {
     object-fit: cover;
     object-position: top center;
     display: block;
+}
+
+/* ==========================================
+   HALAMAN PROJECT PAGE (UTUH TANPA CROP)
+   ========================================== */
+.project-container {
+    width: 100%;
+    background: radial-gradient(circle at center, #fbf7f0 0%, #efe6d5 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.project-slide {
+    width: 100%;
+    height: auto;
+    display: block;
+    line-height: 0;
+}
+
+.project-full-img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: contain;
 }
 
 /* ==========================================

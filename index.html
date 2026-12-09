@@ -12,11 +12,11 @@
 <body>
 
     <!-- Navigasi Atas Tetap -->
-    <header class="nav-bar">
+    <header id="main-navbar" class="nav-bar">
         <div class="nav-links">
             <a href="#home" id="nav-home" class="active" onclick="kembaliKeHome(event)">HOME</a>
             <a href="#about" id="nav-about" onclick="bukaAboutUs(event)">ABOUT</a>
-            <a href="#project" id="nav-project">PROJECT</a>
+            <a href="#project" id="nav-project" onclick="bukaProject(event)">PROJECT</a>
         </div>
         
         <div class="nav-ribbon">
@@ -32,7 +32,7 @@
     </header>
 
     <!-- Bagian Konten Utama -->
-    <main class="main-content">
+    <main id="main-content" class="main-content">
         
         <!-- TAMPILAN 1: HALAMAN HOME -->
         <div id="home-view" class="hero-container">
@@ -65,6 +65,34 @@
                     <img src="assets/AboutUs/Desc.png" alt="Deskripsi About Us" class="about-desc-img">
                 </div>
             </div>
+        </div>
+
+        <!-- TAMPILAN PROJECT PAGE (SCROLL KE BAWAH FULLSCREEN) -->
+        <div id="project-view" class="project-container hidden">
+            <section class="project-slide first-slide">
+                <img src="assets/ProjectPage/basket.png" alt="Basket" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/boxing.png" alt="Boxing" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/duta.png" alt="Duta" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/futsal.png" alt="Futsal" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/musik.png" alt="Musik" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/nyanyi.png" alt="Nyanyi" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/paskib.png" alt="Paskib" class="project-full-img">
+            </section>
+            <section class="project-slide">
+                <img src="assets/ProjectPage/tari.png" alt="Tari" class="project-full-img">
+            </section>
         </div>
 
         <!-- TAMPILAN 2: HALAMAN KELAS -->
