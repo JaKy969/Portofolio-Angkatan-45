@@ -1,12 +1,52 @@
-const daftarSiswaDummy = [
-    { nomor: 1, nama: "SISWA 1 (LINK)", desc: "description" },
-    { nomor: 2, nama: "SISWA 2 (LINK)", desc: "description" },
-    { nomor: 3, nama: "SISWA 3 (LINK)", desc: "description" },
-    { nomor: 4, nama: "SISWA 4 (LINK)", desc: "description" }
-];
-
+let dataPortofolio = [];
+let siswaKelasAktif = [];
 let indeksPasanganSaatIni = 0;
 let sedangAnimasi = false;
+let errorMuatJson = '';
+
+async function muatDataPortofolio() {
+    if (dataPortofolio.length > 0) return dataPortofolio;
+
+    try {
+        errorMuatJson = '';
+        const respon = await fetch('./Portofolio.json');
+        if (!respon.ok) {
+            throw new Error(`Gagal memuat Portofolio.json (${respon.status})`);
+        }
+        const json = await respon.json();
+        if (!Array.isArray(json)) {
+            throw new Error('Format Portofolio.json tidak sesuai.');
+        }
+        dataPortofolio = json;
+    } catch (err) {
+        errorMuatJson = 'Data tidak dapat dibaca dari Portofolio.json. Pastikan web dijalankan melalui server lokal (misalnya Live Server).';
+        console.error(err);
+    }
+
+    return dataPortofolio;
+}
+
+muatDataPortofolio();
+
+function ambilSiswaBerdasarkanKelas(nomorKelas) {
+    const namaKelas = `XI-${nomorKelas}`;
+    const itemKelas = dataPortofolio.find((k) => k.Kelas === namaKelas);
+    return itemKelas && Array.isArray(itemKelas.Anggota_kelas)
+        ? itemKelas.Anggota_kelas
+        : [];
+}
+
+function adalahLinkValid(link) {
+    return typeof link === 'string' && /^https?:\/\/.+/i.test(link.trim());
+}
+
+function escapeHTML(teks) {
+    return String(teks)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+}
 
 function buatSiluetSVG() {
     return `
@@ -18,44 +58,68 @@ function buatSiluetSVG() {
     </div>`;
 }
 
+function buatSlotSiswaHTML(siswa, alignClass = '') {
+    const namaAman = escapeHTML(siswa.Nama);
+    const linkAsli = (siswa.Link || '').trim();
+    const punyaLink = adalahLinkValid(linkAsli);
+
+    if (punyaLink) {
+        const linkAman = escapeHTML(linkAsli);
+        return `
+        <div class="student-slot">
+            <div class="student-info ${alignClass}">
+                <a href="${linkAman}" target="_blank" rel="noopener noreferrer" class="student-name">${namaAman}</a>
+            </div>
+            ${buatSiluetSVG()}
+        </div>`;
+    }
+
+    const catatanAman = escapeHTML(linkAsli || 'Link tidak tersedia');
+    return `
+    <div class="student-slot">
+        <div class="student-info ${alignClass}">
+            <span class="student-name no-link">${namaAman}</span>
+            <p class="student-desc note-badge">${catatanAman}</p>
+        </div>
+        ${buatSiluetSVG()}
+    </div>`;
+}
+
 function renderPasanganSiswa() {
     const container = document.getElementById('student-pair-container');
-    const total = daftarSiswaDummy.length;
+    if (!container) return;
+
+    if (errorMuatJson) {
+        container.innerHTML = `<p class="student-desc note-badge">${escapeHTML(errorMuatJson)}</p>`;
+        return;
+    }
+
+    const total = siswaKelasAktif.length;
+    if (total === 0) {
+        container.innerHTML = `<p class="student-desc">Belum ada data siswa untuk kelas ini.</p>`;
+        return;
+    }
 
     const idxKiri = indeksPasanganSaatIni % total;
     const idxKanan = (indeksPasanganSaatIni + 1) % total;
 
-    const siswaKiri = daftarSiswaDummy[idxKiri];
-    const siswaKanan = daftarSiswaDummy[idxKanan];
+    const siswaKiri = siswaKelasAktif[idxKiri];
+    const siswaKanan = siswaKelasAktif[idxKanan];
 
-    container.innerHTML = `
-        <div class="student-slot">
-            <div class="student-info">
-                <a href="#profil-${siswaKiri.nomor}" class="student-name">${siswaKiri.nama}</a>
-                <p class="student-desc">${siswaKiri.desc}</p>
-            </div>
-            ${buatSiluetSVG()}
-        </div>
-
-        <div class="student-slot">
-            <div class="student-info right-align">
-                <a href="#profil-${siswaKanan.nomor}" class="student-name">${siswaKanan.nama}</a>
-                <p class="student-desc">${siswaKanan.desc}</p>
-            </div>
-            ${buatSiluetSVG()}
-        </div>
-    `;
+    container.innerHTML =
+        buatSlotSiswaHTML(siswaKiri, '') +
+        buatSlotSiswaHTML(siswaKanan, 'right-align');
 }
 
 function geserSiswa(arah) {
-    if (sedangAnimasi) return;
+    if (sedangAnimasi || siswaKelasAktif.length === 0) return;
     sedangAnimasi = true;
 
     const container = document.getElementById('student-pair-container');
     container.classList.add('fade-slide');
 
     setTimeout(() => {
-        const total = daftarSiswaDummy.length;
+        const total = siswaKelasAktif.length;
         indeksPasanganSaatIni = (indeksPasanganSaatIni + (arah * 2) + total) % total;
         renderPasanganSiswa();
         container.classList.remove('fade-slide');
@@ -150,7 +214,6 @@ function bukaProject(event) {
     const dropdown = document.getElementById('kelas-dropdown');
     if (dropdown) dropdown.classList.remove('show');
 
-    // Navbar ikut tergeser ke atas saat scroll ke bawah agar slide berikutnya fullscreen
     setNavbarFixedMode(false);
     document.body.style.overflowY = 'auto';
     window.scrollTo({ top: 0 });
@@ -167,11 +230,15 @@ function bukaProject(event) {
     document.getElementById('nav-project').classList.add('active');
 }
 
-function bukaKelas(nomor) {
+async function bukaKelas(nomor) {
     document.getElementById('kelas-dropdown').classList.remove('show');
     document.getElementById('home-view').classList.add('hidden');
     document.getElementById('about-view').classList.add('hidden');
     document.getElementById('project-view').classList.add('hidden');
+
+    const kelasView = document.getElementById('kelas-view');
+    kelasView.classList.remove('kelas-theme-1', 'kelas-theme-2', 'kelas-theme-3', 'kelas-theme-4');
+    kelasView.classList.add(`kelas-theme-${nomor}`);
 
     setNavbarFixedMode(true);
     const navHome = document.getElementById('nav-home');
@@ -242,10 +309,12 @@ function bukaKelas(nomor) {
         }
     }
 
+    await muatDataPortofolio();
+    siswaKelasAktif = ambilSiswaBerdasarkanKelas(nomor);
     indeksPasanganSaatIni = 0;
     renderPasanganSiswa();
 
-    document.getElementById('kelas-view').classList.remove('hidden');
+    kelasView.classList.remove('hidden');
 
     setTimeout(() => {
         skeleton.classList.add('hidden');
