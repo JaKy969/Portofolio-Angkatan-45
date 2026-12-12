@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jaky969.github.io/Portofolio-Angkatan-45/sitemap.xml
