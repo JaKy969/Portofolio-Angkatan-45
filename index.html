@@ -11,6 +11,19 @@
 </head>
 <body>
 
+    <!-- LAYAR PEMBERITAHUAN AWAL (SEBELUM HOME) -->
+    <div id="intro-notice-modal" class="intro-notice-backdrop">
+        <div class="intro-notice-card">
+            <div class="intro-notice-badge">PORTOFOLIO ANGKATAN 45</div>
+            <div class="intro-notice-icon" aria-hidden="true">💻</div>
+            <h2 class="intro-notice-title">Best Experience di Laptop / Komputer</h2>
+            <p class="intro-notice-text">
+                Untuk pengalaman visual, tata letak, dan animasi terbaik, disarankan membuka website ini menggunakan layar <strong>Laptop atau Komputer</strong>.
+            </p>
+            <button type="button" class="intro-notice-btn" onclick="tutupIntroNotice()">OKE</button>
+        </div>
+    </div>
+
     <!-- Navigasi Atas Tetap -->
     <header id="main-navbar" class="nav-bar">
         <div class="nav-links">
@@ -67,9 +80,9 @@
             </div>
         </div>
 
-        <!-- TAMPILAN PROJECT PAGE (SCROLL KE BAWAH FULLSCREEN) -->
+        <!-- TAMPILAN PROJECT PAGE (SCROLL KE BAWAH UTUH TANPA CROP) -->
         <div id="project-view" class="project-container hidden">
-            <section class="project-slide first-slide">
+            <section class="project-slide">
                 <img src="assets/ProjectPage/basket.png" alt="Basket" class="project-full-img">
             </section>
             <section class="project-slide">
@@ -155,6 +168,19 @@
         </div>
 
     </main>
+
+    <!-- Pop-up Informasi Link Tidak Tersedia -->
+    <div id="link-popup-modal" class="link-popup-backdrop hidden" onclick="tutupPopupLink(event)">
+        <div class="link-popup-card" onclick="event.stopPropagation()">
+            <h3 id="popup-student-name" class="link-popup-title">Nama Siswa</h3>
+            <p id="popup-student-id" class="link-popup-id">Absen</p>
+            <div class="link-popup-reason-box">
+                <span class="link-popup-label">Keterangan Link:</span>
+                <p id="popup-student-reason" class="link-popup-reason">tidak ada</p>
+            </div>
+            <button type="button" class="link-popup-close-btn" onclick="tutupPopupLink()">Tutup</button>
+        </div>
+    </div>
 
     <script src="script.js"></script>
 </body>

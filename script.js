@@ -1,25 +1,35 @@
-let dataPortofolio = [];
+let dataPortofolio = null;
 let siswaKelasAktif = [];
 let indeksPasanganSaatIni = 0;
 let sedangAnimasi = false;
 let errorMuatJson = '';
 
+function tutupIntroNotice() {
+    const modal = document.getElementById('intro-notice-modal');
+    if (!modal) return;
+    modal.classList.add('fade-out');
+    setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('fade-out');
+    }, 350);
+}
+
 async function muatDataPortofolio() {
-    if (dataPortofolio.length > 0) return dataPortofolio;
+    if (dataPortofolio) return dataPortofolio;
 
     try {
         errorMuatJson = '';
-        const respon = await fetch('./Portofolio.json');
+        const respon = await fetch('./Database.json');
         if (!respon.ok) {
-            throw new Error(`Gagal memuat Portofolio.json (${respon.status})`);
+            throw new Error(`Gagal memuat Database.json (${respon.status})`);
         }
         const json = await respon.json();
-        if (!Array.isArray(json)) {
-            throw new Error('Format Portofolio.json tidak sesuai.');
+        if (!json || typeof json !== 'object') {
+            throw new Error('Format Database.json tidak sesuai.');
         }
         dataPortofolio = json;
     } catch (err) {
-        errorMuatJson = 'Data tidak dapat dibaca dari Portofolio.json. Pastikan web dijalankan melalui server lokal (misalnya Live Server).';
+        errorMuatJson = 'Data tidak dapat dibaca dari Database.json. Pastikan web dijalankan melalui server lokal (misalnya Live Server).';
         console.error(err);
     }
 
@@ -28,12 +38,23 @@ async function muatDataPortofolio() {
 
 muatDataPortofolio();
 
+function ambilNomorAbsen(idStr) {
+    if (typeof idStr !== 'string') return Number.MAX_SAFE_INTEGER;
+    const bagian = idStr.split('.');
+    if (bagian.length < 2) return Number.MAX_SAFE_INTEGER;
+    const angka = parseInt(bagian[1], 10);
+    return Number.isNaN(angka) ? Number.MAX_SAFE_INTEGER : angka;
+}
+
 function ambilSiswaBerdasarkanKelas(nomorKelas) {
     const namaKelas = `XI-${nomorKelas}`;
-    const itemKelas = dataPortofolio.find((k) => k.Kelas === namaKelas);
-    return itemKelas && Array.isArray(itemKelas.Anggota_kelas)
-        ? itemKelas.Anggota_kelas
+    const itemKelas = dataPortofolio && dataPortofolio[namaKelas];
+    const daftar = itemKelas && Array.isArray(itemKelas.Anggota_kelas)
+        ? [...itemKelas.Anggota_kelas]
         : [];
+
+    daftar.sort((a, b) => ambilNomorAbsen(a.Id) - ambilNomorAbsen(b.Id));
+    return daftar;
 }
 
 function adalahLinkValid(link) {
@@ -58,34 +79,102 @@ function buatSiluetSVG() {
     </div>`;
 }
 
-function buatSlotSiswaHTML(siswa, alignClass = '') {
-    const namaAman = escapeHTML(siswa.Nama);
-    const linkAsli = (siswa.Link || '').trim();
-    const punyaLink = adalahLinkValid(linkAsli);
+function dapatkanPathPngProfil(siswa) {
+    const namaFoto = (siswa.Foto || '').trim();
+    const namaDasar = namaFoto
+        ? namaFoto.replace(/\.(jpg|jpeg|png|webp)$/i, '')
+        : (siswa.Nama || '').trim();
 
-    if (punyaLink) {
-        const linkAman = escapeHTML(linkAsli);
+    if (!namaDasar) return '';
+    return `Profil/${encodeURIComponent(`${namaDasar}.png`)}`;
+}
+
+function cekFilePngAda(url) {
+    return new Promise((resolve) => {
+        if (!url) {
+            resolve(false);
+            return;
+        }
+        const img = new Image();
+        img.onload = () => resolve(true);
+        img.onerror = () => resolve(false);
+        img.src = url;
+    });
+}
+
+function buatFotoProfilHTML(siswa, adaPng) {
+    const namaAman = escapeHTML(siswa.Nama);
+    const pathPng = dapatkanPathPngProfil(siswa);
+
+    if (adaPng && pathPng) {
         return `
-        <div class="student-slot">
-            <div class="student-info ${alignClass}">
-                <a href="${linkAman}" target="_blank" rel="noopener noreferrer" class="student-name">${namaAman}</a>
-            </div>
-            ${buatSiluetSVG()}
+        <div class="silhouette-wrapper">
+            <img 
+                src="${pathPng}" 
+                alt="Foto ${namaAman}" 
+                class="student-profile-img"
+            >
         </div>`;
     }
 
-    const catatanAman = escapeHTML(linkAsli || 'Link tidak tersedia');
+    return buatSiluetSVG();
+}
+
+function bukaPopupLink(nama, noAbsen, alasan) {
+    const modal = document.getElementById('link-popup-modal');
+    if (!modal) return;
+
+    document.getElementById('popup-student-name').textContent = nama;
+    document.getElementById('popup-student-id').textContent = noAbsen ? `Absen ${noAbsen}` : '';
+    document.getElementById('popup-student-reason').textContent = alasan || 'tidak ada';
+    modal.classList.remove('hidden');
+}
+
+function tutupPopupLink(event) {
+    if (event && event.target !== document.getElementById('link-popup-modal') && event.currentTarget !== document.getElementById('link-popup-modal')) {
+        return;
+    }
+    const modal = document.getElementById('link-popup-modal');
+    if (modal) {
+        modal.classList.add('hidden');
+    }
+}
+
+function klikNamaSiswa(event, indexSiswa) {
+    const siswa = siswaKelasAktif[indexSiswa];
+    if (!siswa) return;
+
+    const linkAsli = (siswa.Link || '').trim();
+    if (adalahLinkValid(linkAsli)) {
+        return;
+    }
+
+    if (event) event.preventDefault();
+    const noAbsen = ambilNomorAbsen(siswa.Id);
+    const labelAbsen = noAbsen !== Number.MAX_SAFE_INTEGER ? String(noAbsen) : '';
+    const alasan = linkAsli ? `Status: ${linkAsli}` : 'Link belum tersedia.';
+    bukaPopupLink(siswa.Nama || 'Siswa', labelAbsen, alasan);
+}
+
+function buatSlotSiswaHTML(siswa, indexSiswa, adaPng, alignClass = '') {
+    const namaAman = escapeHTML(siswa.Nama);
+    const noAbsen = ambilNomorAbsen(siswa.Id);
+    const labelAbsen = noAbsen !== Number.MAX_SAFE_INTEGER ? `Absen ${noAbsen}` : '';
+    const linkAsli = (siswa.Link || '').trim();
+    const punyaLink = adalahLinkValid(linkAsli);
+    const hrefAttr = punyaLink ? `href="${escapeHTML(linkAsli)}" target="_blank" rel="noopener noreferrer"` : `href="#link-tidak-ada"`;
+
     return `
     <div class="student-slot">
         <div class="student-info ${alignClass}">
-            <span class="student-name no-link">${namaAman}</span>
-            <p class="student-desc note-badge">${catatanAman}</p>
+            ${labelAbsen ? `<p class="student-absen">${escapeHTML(labelAbsen)}</p>` : ''}
+            <a ${hrefAttr} class="student-name" onclick="klikNamaSiswa(event, ${indexSiswa})">${namaAman}</a>
         </div>
-        ${buatSiluetSVG()}
+        ${buatFotoProfilHTML(siswa, adaPng)}
     </div>`;
 }
 
-function renderPasanganSiswa() {
+async function renderPasanganSiswa() {
     const container = document.getElementById('student-pair-container');
     if (!container) return;
 
@@ -106,9 +195,14 @@ function renderPasanganSiswa() {
     const siswaKiri = siswaKelasAktif[idxKiri];
     const siswaKanan = siswaKelasAktif[idxKanan];
 
+    const [adaPngKiri, adaPngKanan] = await Promise.all([
+        cekFilePngAda(dapatkanPathPngProfil(siswaKiri)),
+        cekFilePngAda(dapatkanPathPngProfil(siswaKanan))
+    ]);
+
     container.innerHTML =
-        buatSlotSiswaHTML(siswaKiri, '') +
-        buatSlotSiswaHTML(siswaKanan, 'right-align');
+        buatSlotSiswaHTML(siswaKiri, idxKiri, adaPngKiri, '') +
+        buatSlotSiswaHTML(siswaKanan, idxKanan, adaPngKanan, 'right-align');
 }
 
 function geserSiswa(arah) {
@@ -118,10 +212,10 @@ function geserSiswa(arah) {
     const container = document.getElementById('student-pair-container');
     container.classList.add('fade-slide');
 
-    setTimeout(() => {
+    setTimeout(async () => {
         const total = siswaKelasAktif.length;
         indeksPasanganSaatIni = (indeksPasanganSaatIni + (arah * 2) + total) % total;
-        renderPasanganSiswa();
+        await renderPasanganSiswa();
         container.classList.remove('fade-slide');
         sedangAnimasi = false;
     }, 220);
@@ -312,7 +406,7 @@ async function bukaKelas(nomor) {
     await muatDataPortofolio();
     siswaKelasAktif = ambilSiswaBerdasarkanKelas(nomor);
     indeksPasanganSaatIni = 0;
-    renderPasanganSiswa();
+    await renderPasanganSiswa();
 
     kelasView.classList.remove('hidden');
 
