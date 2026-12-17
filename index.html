@@ -199,6 +199,18 @@
 
     </main>
 
+    <!-- Pop-up Zoom Kartu Foto Siswa -->
+    <div id="photo-zoom-modal" class="photo-zoom-backdrop hidden" onclick="tutupZoomFoto(event)">
+        <div class="photo-zoom-card" onclick="event.stopPropagation()">
+            <button type="button" class="photo-zoom-close" onclick="tutupZoomFoto()" aria-label="Tutup zoom foto">&times;</button>
+            <div id="photo-zoom-media" class="photo-zoom-media"></div>
+            <div class="photo-zoom-caption">
+                <p id="photo-zoom-absen" class="photo-zoom-absen"></p>
+                <h3 id="photo-zoom-name" class="photo-zoom-name"></h3>
+            </div>
+        </div>
+    </div>
+
     <!-- Pop-up Informasi Link Tidak Tersedia -->
     <div id="link-popup-modal" class="link-popup-backdrop hidden" onclick="tutupPopupLink(event)">
         <div class="link-popup-card" onclick="event.stopPropagation()">

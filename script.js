@@ -3,6 +3,7 @@ let siswaKelasAktif = [];
 let indeksPasanganSaatIni = 0;
 let sedangAnimasi = false;
 let errorMuatJson = '';
+let fotoPasanganTerakhir = ['', ''];
 
 function tutupIntroNotice() {
     const modal = document.getElementById('intro-notice-modal');
@@ -69,27 +70,41 @@ function escapeHTML(teks) {
         .replace(/"/g, '&quot;');
 }
 
-function buatSiluetSVG() {
+function buatSiluetSVG(extraClass = '') {
     return `
-    <div class="silhouette-wrapper">
-        <svg class="silhouette-svg" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="150" cy="115" r="65" fill="#9ea7b3" stroke="#f3d9b1" stroke-width="6"/>
-            <path d="M 35 340 C 35 245, 85 205, 150 205 C 215 205, 265 245, 265 340 Z" fill="#9ea7b3" stroke="#f3d9b1" stroke-width="6"/>
-        </svg>
-    </div>`;
+    <svg class="silhouette-svg ${extraClass}" viewBox="0 0 300 340" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="150" cy="115" r="65" fill="#9ea7b3" stroke="#f3d9b1" stroke-width="6"/>
+        <path d="M 35 340 C 35 245, 85 205, 150 205 C 215 205, 265 245, 265 340 Z" fill="#9ea7b3" stroke="#f3d9b1" stroke-width="6"/>
+    </svg>`;
 }
 
-function dapatkanPathPngProfil(siswa) {
+function dapatkanKandidatPathFoto(siswa) {
     const namaFoto = (siswa.Foto || '').trim();
-    const namaDasar = namaFoto
-        ? namaFoto.replace(/\.(jpg|jpeg|png|webp)$/i, '')
-        : (siswa.Nama || '').trim();
+    const namaSiswa = (siswa.Nama || '').trim();
+    const hasil = [];
 
-    if (!namaDasar) return '';
-    return `Profil/${encodeURIComponent(`${namaDasar}.png`)}`;
+    if (namaFoto) {
+        hasil.push(`Profil/${encodeURIComponent(namaFoto)}`);
+        const tanpaEkstensi = namaFoto.replace(/\.(jpg|jpeg|png|webp)$/i, '');
+        if (tanpaEkstensi) {
+            for (const ext of ['.jpg', '.jpeg', '.png', '.webp']) {
+                const kandidat = `Profil/${encodeURIComponent(`${tanpaEkstensi}${ext}`)}`;
+                if (!hasil.includes(kandidat)) hasil.push(kandidat);
+            }
+        }
+    }
+
+    if (namaSiswa) {
+        for (const ext of ['.jpg', '.jpeg', '.png', '.webp']) {
+            const kandidat = `Profil/${encodeURIComponent(`${namaSiswa}${ext}`)}`;
+            if (!hasil.includes(kandidat)) hasil.push(kandidat);
+        }
+    }
+
+    return hasil;
 }
 
-function cekFilePngAda(url) {
+function cekSatuGambarAda(url) {
     return new Promise((resolve) => {
         if (!url) {
             resolve(false);
@@ -102,22 +117,84 @@ function cekFilePngAda(url) {
     });
 }
 
-function buatFotoProfilHTML(siswa, adaPng) {
-    const namaAman = escapeHTML(siswa.Nama);
-    const pathPng = dapatkanPathPngProfil(siswa);
+async function cariPathFotoProfil(siswa) {
+    const kandidatList = dapatkanKandidatPathFoto(siswa);
+    for (const url of kandidatList) {
+        if (await cekSatuGambarAda(url)) {
+            return url;
+        }
+    }
+    return '';
+}
 
-    if (adaPng && pathPng) {
-        return `
-        <div class="silhouette-wrapper">
-            <img 
-                src="${pathPng}" 
-                alt="Foto ${namaAman}" 
-                class="student-profile-img"
-            >
-        </div>`;
+function bukaZoomFoto(indexSiswa, slotIndex = 0) {
+    const siswa = siswaKelasAktif[indexSiswa];
+    const modal = document.getElementById('photo-zoom-modal');
+    if (!siswa || !modal) return;
+
+    const nama = siswa.Nama || 'Siswa';
+    const noAbsen = ambilNomorAbsen(siswa.Id);
+    const labelAbsen = noAbsen !== Number.MAX_SAFE_INTEGER ? `Absen ${noAbsen}` : '';
+    const pathFoto = fotoPasanganTerakhir[slotIndex] || '';
+
+    const mediaEl = document.getElementById('photo-zoom-media');
+    const absenEl = document.getElementById('photo-zoom-absen');
+    const nameEl = document.getElementById('photo-zoom-name');
+
+    if (pathFoto) {
+        mediaEl.innerHTML = `<img src="${escapeHTML(pathFoto)}" alt="Foto ${escapeHTML(nama)}" class="photo-zoom-img">`;
+    } else {
+        mediaEl.innerHTML = buatSiluetSVG('photo-zoom-silhouette');
     }
 
-    return buatSiluetSVG();
+    absenEl.textContent = labelAbsen;
+    absenEl.classList.toggle('hidden', !labelAbsen);
+    nameEl.textContent = nama;
+
+    modal.classList.remove('hidden');
+}
+
+function tutupZoomFoto(event) {
+    const modal = document.getElementById('photo-zoom-modal');
+    if (!modal) return;
+    if (event && event.target !== modal && event.currentTarget !== modal) {
+        return;
+    }
+    modal.classList.add('hidden');
+}
+
+window.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+        const zoomModal = document.getElementById('photo-zoom-modal');
+        if (zoomModal && !zoomModal.classList.contains('hidden')) {
+            zoomModal.classList.add('hidden');
+            return;
+        }
+        const linkModal = document.getElementById('link-popup-modal');
+        if (linkModal && !linkModal.classList.contains('hidden')) {
+            linkModal.classList.add('hidden');
+        }
+    }
+});
+
+function buatFotoProfilHTML(siswa, indexSiswa, slotIndex, pathFoto, extraCardClass = '') {
+    const namaAman = escapeHTML(siswa.Nama);
+    const isiMedia = pathFoto
+        ? `<img src="${pathFoto}" alt="Foto ${namaAman}" class="student-profile-img">`
+        : buatSiluetSVG();
+
+    return `
+    <div class="silhouette-wrapper">
+        <button 
+            type="button"
+            class="photo-card-frame ${extraCardClass}" 
+            onclick="bukaZoomFoto(${indexSiswa}, ${slotIndex})"
+            title="Klik untuk memperbesar foto ${namaAman}"
+            aria-label="Perbesar foto ${namaAman}"
+        >
+            ${isiMedia}
+        </button>
+    </div>`;
 }
 
 function bukaPopupLink(nama, noAbsen, alasan) {
@@ -156,7 +233,7 @@ function klikNamaSiswa(event, indexSiswa) {
     bukaPopupLink(siswa.Nama || 'Siswa', labelAbsen, alasan);
 }
 
-function buatSlotSiswaHTML(siswa, indexSiswa, adaPng, alignClass = '') {
+function buatSlotSiswaHTML(siswa, indexSiswa, slotIndex, pathFoto, alignClass = '', extraCardClass = '') {
     const namaAman = escapeHTML(siswa.Nama);
     const noAbsen = ambilNomorAbsen(siswa.Id);
     const labelAbsen = noAbsen !== Number.MAX_SAFE_INTEGER ? `Absen ${noAbsen}` : '';
@@ -170,7 +247,7 @@ function buatSlotSiswaHTML(siswa, indexSiswa, adaPng, alignClass = '') {
             ${labelAbsen ? `<p class="student-absen">${escapeHTML(labelAbsen)}</p>` : ''}
             <a ${hrefAttr} class="student-name" onclick="klikNamaSiswa(event, ${indexSiswa})">${namaAman}</a>
         </div>
-        ${buatFotoProfilHTML(siswa, adaPng)}
+        ${buatFotoProfilHTML(siswa, indexSiswa, slotIndex, pathFoto, extraCardClass)}
     </div>`;
 }
 
@@ -195,14 +272,16 @@ async function renderPasanganSiswa() {
     const siswaKiri = siswaKelasAktif[idxKiri];
     const siswaKanan = siswaKelasAktif[idxKanan];
 
-    const [adaPngKiri, adaPngKanan] = await Promise.all([
-        cekFilePngAda(dapatkanPathPngProfil(siswaKiri)),
-        cekFilePngAda(dapatkanPathPngProfil(siswaKanan))
+    const [pathFotoKiri, pathFotoKanan] = await Promise.all([
+        cariPathFotoProfil(siswaKiri),
+        cariPathFotoProfil(siswaKanan)
     ]);
 
+    fotoPasanganTerakhir = [pathFotoKiri, pathFotoKanan];
+
     container.innerHTML =
-        buatSlotSiswaHTML(siswaKiri, idxKiri, adaPngKiri, '') +
-        buatSlotSiswaHTML(siswaKanan, idxKanan, adaPngKanan, 'right-align');
+        buatSlotSiswaHTML(siswaKiri, idxKiri, 0, pathFotoKiri, '', 'tilt-left') +
+        buatSlotSiswaHTML(siswaKanan, idxKanan, 1, pathFotoKanan, 'right-align', 'tilt-right');
 }
 
 function geserSiswa(arah) {
